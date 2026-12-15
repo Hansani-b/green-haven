@@ -131,4 +131,37 @@ public class OrderService {
 
         return orderRepository.save(order);
     }
+
+
+    @Transactional
+    public Order cancelOrder(Long id) {
+
+        Order order = getOrderById(id);
+
+        if (order.getStatus() != OrderStatus.PENDING &&
+                order.getStatus() != OrderStatus.CONFIRMED) {
+
+            throw new RuntimeException(
+                    "Only pending or confirmed orders can be cancelled");
+        }
+
+        List<OrderItem> items = orderItemRepository.findByOrderId(id);
+
+        // Restore product stock
+        for (OrderItem item : items) {
+
+            Product product = item.getProduct();
+
+            product.setStockQuantity(
+                    product.getStockQuantity() + item.getQuantity()
+            );
+
+            productRepository.save(product);
+        }
+
+        order.setStatus(OrderStatus.CANCELLED);
+
+        return orderRepository.save(order);
+    }
+
 }

@@ -106,4 +106,16 @@ public class OrderController {
             this.items = items;
         }
     }
+
+
+    // Cancel an order
+    @PutMapping("/{id}/cancel")
+    public ResponseEntity<Order> cancelOrder(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                orderService.cancelOrder(id)
+        );
+    }
+
 }
